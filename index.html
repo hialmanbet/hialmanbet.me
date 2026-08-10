@@ -4,626 +4,478 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Almanbet Zhumabai uulu — Python Backend Developer</title>
+<meta name="description" content="Almanbet Zhumabai uulu — Python backend разработчик из Бишкека. Django, FastAPI, WebSocket, real-time системы.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #060a10;
-    --surface: #0d1520;
-    --border: #1a2535;
-    --accent: #00D9FF;
-    --accent2: #FF4A6E;
-    --accent3: #7BFF6A;
-    --text: #e8f0fe;
-    --muted: #5a7090;
+    --bg: #0a0e17;
+    --line: #232b42;
+    --gold: #e8a33d;
+    --red: #c94a4a;
+    --text: #eceef4;
+    --muted: #6b7690;
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
 
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'Syne', sans-serif;
-    overflow-x: hidden;
-    cursor: none;
-  }
+  body { background: var(--bg); color: var(--text); font-family: 'Manrope', sans-serif; }
 
-  .cursor {
-    position: fixed;
-    width: 12px; height: 12px;
-    background: var(--accent);
-    border-radius: 50%;
-    pointer-events: none;
-    z-index: 9999;
-    transform: translate(-50%, -50%);
-    transition: width 0.2s, height 0.2s, background 0.2s;
-  }
-  .cursor-ring {
-    position: fixed;
-    width: 36px; height: 36px;
-    border: 1px solid rgba(0,217,255,0.4);
-    border-radius: 50%;
-    pointer-events: none;
-    z-index: 9998;
-    transform: translate(-50%, -50%);
-  }
-
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background-image:
-      linear-gradient(rgba(0,217,255,0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(0,217,255,0.03) 1px, transparent 1px);
-    background-size: 60px 60px;
-    z-index: 0;
-    pointer-events: none;
-  }
-
-  .orb {
-    position: fixed;
-    border-radius: 50%;
-    filter: blur(80px);
-    opacity: 0.12;
-    z-index: 0;
-    pointer-events: none;
-    animation: drift 20s ease-in-out infinite alternate;
-  }
-  .orb1 { width: 500px; height: 500px; background: var(--accent); top: -100px; right: -100px; }
-  .orb2 { width: 400px; height: 400px; background: var(--accent2); bottom: 100px; left: -150px; animation-delay: -10s; }
-  .orb3 { width: 300px; height: 300px; background: var(--accent3); top: 50%; left: 40%; animation-delay: -5s; }
-
-  @keyframes drift {
-    from { transform: translate(0, 0) scale(1); }
-    to { transform: translate(40px, 30px) scale(1.1); }
-  }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
 
   nav {
-    position: fixed;
-    top: 0; left: 0; right: 0;
-    z-index: 100;
-    padding: 20px 40px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid var(--border);
-    background: rgba(6,10,16,0.85);
-    backdrop-filter: blur(20px);
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 24px 48px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(10,14,23,0.9);
+    backdrop-filter: blur(12px);
   }
+  .logo { font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 1px; color: var(--text); text-decoration: none; }
+  .logo span { color: var(--gold); }
+  .nav-right { display: flex; align-items: center; gap: 32px; }
+  .nav-links { display: flex; gap: 32px; list-style: none; }
+  .nav-links a { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); text-decoration: none; letter-spacing: 1px; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--gold); }
 
-  .logo {
-    font-family: 'Space Mono', monospace;
-    font-size: 14px;
-    color: var(--accent);
-    letter-spacing: 2px;
+  .lang-switch { display: flex; gap: 2px; border: 1px solid var(--line); }
+  .lang-btn {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 1px;
+    background: none; border: none; color: var(--muted); padding: 7px 11px; cursor: pointer;
+    transition: all 0.2s;
   }
+  .lang-btn:hover { color: var(--text); }
+  .lang-btn.active { background: var(--gold); color: #16110a; font-weight: 700; }
 
-  .nav-links {
-    display: flex;
-    gap: 32px;
-    list-style: none;
-  }
-  .nav-links a {
-    font-family: 'Space Mono', monospace;
-    font-size: 11px;
-    color: var(--muted);
-    text-decoration: none;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    transition: color 0.3s;
-  }
-  .nav-links a:hover { color: var(--accent); }
+  .nav-toggle { display: none; background: none; border: 1px solid var(--line); color: var(--gold); font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 8px 14px; cursor: pointer; }
 
   .hero {
     position: relative;
-    z-index: 1;
     min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: 120px 40px 80px;
-    max-width: 1200px;
-    margin: 0 auto;
-  }
-
-  .hero-tag {
-    font-family: 'Space Mono', monospace;
-    font-size: 11px;
-    color: var(--accent);
-    letter-spacing: 4px;
-    text-transform: uppercase;
-    margin-bottom: 24px;
-    display: flex;
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
     align-items: center;
-    gap: 12px;
-    opacity: 0;
-    animation: fadeUp 0.8s 0.2s ease forwards;
-  }
-  .hero-tag::before {
-    content: '';
-    display: inline-block;
-    width: 40px; height: 1px;
-    background: var(--accent);
+    gap: 40px;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 140px 48px 80px;
   }
 
-  .hero h1 {
-    font-size: clamp(52px, 9vw, 120px);
-    font-weight: 800;
-    line-height: 0.9;
-    letter-spacing: -4px;
-    margin-bottom: 32px;
-    opacity: 0;
-    animation: fadeUp 0.8s 0.4s ease forwards;
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--gold);
+    letter-spacing: 2px; text-transform: uppercase; margin-bottom: 20px;
+    display: flex; align-items: center; gap: 10px;
   }
+  .eyebrow::before { content: '◆'; font-size: 8px; }
 
-  .hero h1 .line2 {
-    display: block;
-    color: transparent;
-    -webkit-text-stroke: 1px rgba(255,255,255,0.15);
-  }
-  .hero h1 .accent-word { color: var(--accent); }
+  .hero h1 { font-size: clamp(36px, 5vw, 64px); font-weight: 800; line-height: 1.08; letter-spacing: -1.3px; margin-bottom: 28px; }
+  .hero h1 em { font-style: normal; color: var(--gold); }
 
-  .hero-desc {
-    max-width: 600px;
-    font-family: 'Space Mono', monospace;
-    font-size: 13px;
-    color: var(--muted);
-    line-height: 1.8;
-    margin-bottom: 16px;
-    opacity: 0;
-    animation: fadeUp 0.8s 0.6s ease forwards;
-  }
+  .hero-desc { font-size: 16px; color: var(--muted); line-height: 1.7; max-width: 480px; margin-bottom: 36px; }
 
-  .terminal {
-    font-family: 'Space Mono', monospace;
-    font-size: 13px;
-    padding: 24px;
-    background: rgba(13,21,32,0.9);
-    border: 1px solid var(--border);
-    border-left: 3px solid var(--accent);
-    max-width: 560px;
-    margin-bottom: 40px;
-    opacity: 0;
-    animation: fadeUp 0.8s 0.8s ease forwards;
-  }
-  .t-prompt { color: var(--muted); }
-  .t-green { color: var(--accent3); }
-  .t-dim { color: var(--muted); }
-  .cursor-blink {
-    display: inline-block;
-    width: 8px; height: 14px;
-    background: var(--accent);
-    vertical-align: text-bottom;
-    animation: blink 1s step-end infinite;
-    margin-left: 2px;
-  }
-  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
-
-  .hero-cta {
-    display: flex;
-    gap: 16px;
-    flex-wrap: wrap;
-    opacity: 0;
-    animation: fadeUp 0.8s 1s ease forwards;
-  }
-
+  .hero-cta { display: flex; gap: 14px; flex-wrap: wrap; }
   .btn {
-    font-family: 'Space Mono', monospace;
-    font-size: 12px;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    text-decoration: none;
-    padding: 16px 32px;
-    border: 1px solid;
-    transition: all 0.3s;
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
+    font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 1px; text-decoration: none;
+    padding: 15px 28px; border: 1px solid var(--line); transition: all 0.25s;
+    display: inline-flex; align-items: center; gap: 8px;
   }
-  .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
-  .btn-primary:hover { background: transparent; color: var(--accent); }
-  .btn-ghost { background: transparent; border-color: var(--border); color: var(--muted); }
-  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-primary { background: var(--gold); border-color: var(--gold); color: #16110a; font-weight: 500; }
+  .btn-primary:hover { background: transparent; color: var(--gold); }
+  .btn-ghost { color: var(--muted); }
+  .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
 
-  .stats-row {
-    position: relative; z-index: 1;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    border-top: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
-    max-width: 1200px;
-    margin: 0 auto;
+  .signature { position: relative; display: flex; align-items: center; justify-content: center; }
+  .signature svg { width: 100%; max-width: 420px; height: auto; }
+  .signature-caption {
+    position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%);
+    font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted);
+    letter-spacing: 2px; text-transform: uppercase; white-space: nowrap;
   }
 
-  .stat {
-    padding: 40px;
-    border-right: 1px solid var(--border);
-  }
-  .stat:last-child { border-right: none; }
-  .stat-num { font-size: 52px; font-weight: 800; color: var(--accent); line-height: 1; margin-bottom: 8px; }
-  .stat-label { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 2px; }
+  @keyframes spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes pulse-node { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+  .ring-outer { animation: spin-slow 90s linear infinite; transform-origin: 210px 210px; }
+  .node { animation: pulse-node 3s ease-in-out infinite; }
+  .node:nth-child(2) { animation-delay: 0.5s; }
+  .node:nth-child(3) { animation-delay: 1s; }
+  .node:nth-child(4) { animation-delay: 1.5s; }
 
-  section {
-    position: relative; z-index: 1;
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 100px 40px;
+  @media (prefers-reduced-motion: reduce) {
+    .ring-outer, .node { animation: none; }
+    html { scroll-behavior: auto; }
   }
 
-  .section-label {
-    font-family: 'Space Mono', monospace;
-    font-size: 11px;
-    color: var(--accent);
-    letter-spacing: 4px;
-    text-transform: uppercase;
-    margin-bottom: 16px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  .section-label::before { content: ''; display: inline-block; width: 30px; height: 1px; background: var(--accent); }
-  .section-title { font-size: clamp(32px, 5vw, 60px); font-weight: 800; letter-spacing: -2px; margin-bottom: 60px; line-height: 1.05; }
+  .strip { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); }
+  .strip-item { padding: 32px 48px; border-right: 1px solid var(--line); }
+  .strip-item:last-child { border-right: none; }
+  .strip-num { font-family: 'JetBrains Mono', monospace; font-size: 32px; font-weight: 700; color: var(--gold); }
+  .strip-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-top: 6px; }
 
-  .skills-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1px;
-    background: var(--border);
-    border: 1px solid var(--border);
-  }
+  section { max-width: 1280px; margin: 0 auto; padding: 100px 48px; }
+  .section-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 48px; flex-wrap: wrap; gap: 16px; }
+  .section-index { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--gold); letter-spacing: 2px; text-transform: uppercase; }
+  .section-title { font-size: clamp(26px, 3.5vw, 42px); font-weight: 800; letter-spacing: -1px; }
 
-  .skill-card {
-    background: var(--bg);
-    padding: 40px;
-    transition: background 0.3s;
-    position: relative;
-    overflow: hidden;
-  }
-  .skill-card::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(135deg, rgba(0,217,255,0.06), transparent);
-    opacity: 0;
-    transition: opacity 0.3s;
-  }
-  .skill-card:hover { background: var(--surface); }
-  .skill-card:hover::after { opacity: 1; }
-  .skill-icon { font-size: 28px; margin-bottom: 20px; }
-  .skill-name { font-size: 18px; font-weight: 700; margin-bottom: 12px; letter-spacing: -0.5px; }
-  .skill-tags { display: flex; flex-wrap: wrap; gap: 8px; }
-  .tag {
-    font-family: 'Space Mono', monospace;
-    font-size: 10px;
-    padding: 4px 10px;
-    border: 1px solid var(--border);
-    color: var(--muted);
-    letter-spacing: 1px;
-    transition: all 0.2s;
-  }
-  .skill-card:hover .tag { border-color: rgba(0,217,255,0.3); color: var(--accent); }
+  .stack-table { border-top: 1px solid var(--line); }
+  .stack-row { display: grid; grid-template-columns: 200px 1fr; border-bottom: 1px solid var(--line); padding: 22px 0; gap: 24px; }
+  .stack-row-label { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--text); font-weight: 500; display: flex; align-items: center; gap: 10px; }
+  .stack-row-label .dot { width: 6px; height: 6px; background: var(--gold); border-radius: 50%; flex-shrink: 0; }
+  .stack-row-items { display: flex; flex-wrap: wrap; gap: 10px; align-self: center; }
+  .stack-row-items span { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--muted); }
+  .stack-row-items span:not(:last-child)::after { content: '/'; margin-left: 10px; color: var(--line); }
 
-  .projects-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 20px;
-  }
+  .projects-list { display: flex; flex-direction: column; }
+  .project-row { display: grid; grid-template-columns: 90px 1fr 220px; gap: 24px; align-items: start; padding: 32px 0; border-bottom: 1px solid var(--line); transition: padding-left 0.25s; }
+  .project-row:first-child { border-top: 1px solid var(--line); }
+  .project-row:hover { padding-left: 12px; }
+  .project-row-index { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--muted); padding-top: 4px; }
+  .project-row-name { font-size: 20px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.3px; }
+  .project-row-desc { color: var(--muted); font-size: 14px; line-height: 1.6; max-width: 560px; }
+  .project-row-stack { display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start; }
+  .stack-chip { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--gold); border: 1px solid rgba(232,163,61,0.3); padding: 4px 9px; letter-spacing: 0.5px; }
 
-  .project-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    padding: 36px;
-    transition: border-color 0.3s, transform 0.3s;
-  }
-  .project-card:hover { border-color: var(--accent); transform: translateY(-4px); }
-  .project-num { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--muted); letter-spacing: 2px; margin-bottom: 20px; }
-  .project-emoji { font-size: 32px; margin-bottom: 16px; display: block; }
-  .project-name { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 12px; }
-  .project-desc { font-family: 'Space Mono', monospace; font-size: 12px; color: var(--muted); line-height: 1.7; margin-bottom: 24px; }
-  .project-stack { display: flex; flex-wrap: wrap; gap: 8px; }
-  .stack-tag {
-    font-family: 'Space Mono', monospace;
-    font-size: 10px;
-    padding: 3px 10px;
-    background: rgba(0,217,255,0.07);
-    color: var(--accent);
-    letter-spacing: 1px;
-    border: 1px solid rgba(0,217,255,0.2);
-  }
+  .project-row.featured { border-color: rgba(201,74,74,0.35); }
+  .project-row.featured .project-row-index { color: var(--red); }
+  .project-row.featured .stack-chip { color: var(--red); border-color: rgba(201,74,74,0.35); }
 
-  .contact-section {
-    border-top: 1px solid var(--border);
-    padding: 100px 40px;
-    max-width: 1200px;
-    margin: 0 auto;
-    text-align: center;
-    position: relative;
-    z-index: 1;
-  }
+  .contact { text-align: center; border-top: 1px solid var(--line); padding: 100px 48px; }
+  .contact-title { font-size: clamp(26px, 4vw, 46px); font-weight: 800; letter-spacing: -1px; margin-bottom: 16px; }
+  .contact-sub { color: var(--muted); max-width: 460px; margin: 0 auto 44px; line-height: 1.7; }
+  .contact-links { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+  .contact-link { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--muted); text-decoration: none; padding: 13px 24px; border: 1px solid var(--line); letter-spacing: 1px; transition: all 0.25s; }
+  .contact-link:hover { border-color: var(--gold); color: var(--gold); }
 
-  .contact-links { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; margin-top: 48px; }
-  .contact-link {
-    font-family: 'Space Mono', monospace;
-    font-size: 12px;
-    color: var(--muted);
-    text-decoration: none;
-    padding: 14px 28px;
-    border: 1px solid var(--border);
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    transition: all 0.3s;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .contact-link:hover { border-color: var(--accent); color: var(--accent); background: rgba(0,217,255,0.05); }
+  footer { border-top: 1px solid var(--line); padding: 28px 48px; max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+  footer p { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); }
+  .status { display: flex; align-items: center; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--gold); }
+  .status::before { content: ''; width: 7px; height: 7px; background: var(--gold); border-radius: 50%; display: inline-block; }
 
-  footer {
-    border-top: 1px solid var(--border);
-    padding: 30px 40px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    position: relative; z-index: 1;
-    max-width: 1200px;
-    margin: 0 auto;
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; padding-top: 120px; }
+    .signature { order: -1; margin-bottom: 20px; }
+    .signature svg { max-width: 260px; }
   }
-  footer p { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--muted); }
-  .status-dot {
-    display: flex; align-items: center; gap: 8px;
-    font-family: 'Space Mono', monospace; font-size: 11px; color: var(--accent3);
-  }
-  .status-dot::before {
-    content: '';
-    width: 8px; height: 8px;
-    background: var(--accent3);
-    border-radius: 50%;
-    display: inline-block;
-    animation: pulse 2s ease-in-out infinite;
-  }
-  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
-  @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
 
   @media (max-width: 768px) {
     nav { padding: 16px 20px; }
-    .nav-links { display: none; }
+    .nav-toggle { display: block; }
+    .nav-links { display: none; position: fixed; top: 60px; left: 0; right: 0; flex-direction: column; background: rgba(10,14,23,0.98); border-bottom: 1px solid var(--line); }
+    .nav-links.open { display: flex; }
+    .nav-links a { padding: 16px 20px; border-top: 1px solid var(--line); }
     .hero { padding: 100px 20px 60px; }
-    .hero h1 { letter-spacing: -1px; }
-    .stats-row { grid-template-columns: repeat(2, 1fr); }
-    .stat { padding: 24px; }
-    .stat-num { font-size: 36px; }
+    .strip { grid-template-columns: repeat(2, 1fr); }
+    .strip-item { padding: 20px; }
     section { padding: 60px 20px; }
-    .skills-grid { grid-template-columns: 1fr; }
-    .projects-grid { grid-template-columns: 1fr; }
-    .contact-section { padding: 60px 20px; }
-    footer { padding: 20px; flex-direction: column; gap: 12px; text-align: center; }
+    .stack-row { grid-template-columns: 1fr; gap: 10px; }
+    .project-row { grid-template-columns: 1fr; gap: 10px; }
+    .project-row-index { display: none; }
+    .contact { padding: 60px 20px; }
+    footer { padding: 20px; flex-direction: column; gap: 10px; text-align: center; }
   }
 </style>
 </head>
 <body>
 
-<div class="cursor" id="cursor"></div>
-<div class="cursor-ring" id="cursorRing"></div>
-<div class="orb orb1"></div>
-<div class="orb orb2"></div>
-<div class="orb orb3"></div>
-
 <nav>
-  <div class="logo">HIalmanbet.me</div>
-  <ul class="nav-links">
-    <li><a href="#skills">Skills</a></li>
-    <li><a href="#projects">Projects</a></li>
-    <li><a href="#contact">Contact</a></li>
-    <li><a href="https://github.com/hialmanbet" target="_blank">GitHub ↗</a></li>
-  </ul>
+  <a href="#" class="logo">HI<span>alm</span>anbet</a>
+  <div class="nav-right">
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#stack" data-i18n="nav.stack">Stack</a></li>
+      <li><a href="#work" data-i18n="nav.work">Work</a></li>
+      <li><a href="#contact" data-i18n="nav.contact">Contact</a></li>
+      <li><a href="https://github.com/hialmanbet" target="_blank" rel="noopener">GitHub ↗</a></li>
+    </ul>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button class="lang-btn" data-lang="ru">RU</button>
+      <button class="lang-btn" data-lang="kg">KG</button>
+      <button class="lang-btn" data-lang="en">EN</button>
+    </div>
+    <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks" data-i18n="nav.menu">Menu</button>
+  </div>
 </nav>
 
 <div class="hero">
-  <div class="hero-tag">Python Backend Developer · Cybersecurity Specialist</div>
-  <h1>
-    Almanbet<br>
-    <span class="line2"><span class="accent-word">Zhumabai</span></span>
-  </h1>
-  <p class="hero-desc">
-    // 2+ лет разработки масштабируемых backend систем<br>
-    // Django · FastAPI · WebSocket · Real-time · Celery<br>
-    // Кыргызстан → KG FRIENDS
-  </p>
-  <div class="terminal">
-    <span class="t-prompt">almanbet@dev:~$ </span>python run_portfolio.py<br><br>
-    <span class="t-green">✓</span> <span class="t-dim">10+ production projects delivered</span><br>
-    <span class="t-green">✓</span> <span class="t-dim">6+ apps published in markets</span><br>
-    <span style="color:var(--accent)">✓</span> <span class="t-dim">Available for new projects</span><span class="cursor-blink"></span>
+  <div>
+    <div class="eyebrow" data-i18n="hero.eyebrow">Backend Engineering · Bishkek, KG</div>
+    <h1 data-i18n-html="hero.title">Строю системы,<br>которые держат<br><em>нагрузку в реальном времени.</em></h1>
+    <p class="hero-desc" data-i18n="hero.desc">Python-разработчик — 4+ года в проде: Django, FastAPI, WebSocket. Отдельно — практика в кибербезопасности: от аудита API до ответственного раскрытия уязвимостей.</p>
+    <div class="hero-cta">
+      <a href="mailto:hialmanbet@gmail.com" class="btn btn-primary" data-i18n="hero.write">Написать →</a>
+      <a href="https://t.me/HIalmanbet1" class="btn btn-ghost" target="_blank" rel="noopener">Telegram</a>
+      <a href="https://github.com/hialmanbet" class="btn btn-ghost" target="_blank" rel="noopener">GitHub</a>
+    </div>
   </div>
-  <div class="hero-cta">
-    <a href="mailto:hialmanbet@gmail.com" class="btn btn-primary">Написать мне →</a>
-    <a href="https://t.me/HIalmanbet1" class="btn btn-ghost" target="_blank">Telegram ↗</a>
-    <a href="https://github.com/hialmanbet" class="btn btn-ghost" target="_blank">GitHub ↗</a>
+
+  <div class="signature" aria-hidden="true">
+    <svg viewBox="0 0 420 420" xmlns="http://www.w3.org/2000/svg">
+      <g class="ring-outer">
+        <circle cx="210" cy="210" r="180" fill="none" stroke="#232b42" stroke-width="1"/>
+        <circle cx="210" cy="30" r="4" fill="#e8a33d" class="node"/>
+        <circle cx="382" cy="130" r="3" fill="#6b7690" class="node"/>
+        <circle cx="382" cy="290" r="3" fill="#6b7690" class="node"/>
+        <circle cx="210" cy="390" r="4" fill="#c94a4a" class="node"/>
+        <circle cx="38" cy="290" r="3" fill="#6b7690" class="node"/>
+        <circle cx="38" cy="130" r="3" fill="#6b7690" class="node"/>
+      </g>
+      <circle cx="210" cy="210" r="120" fill="none" stroke="#232b42" stroke-width="1"/>
+      <g stroke="#3a4560" stroke-width="1">
+        <line x1="210" y1="90" x2="210" y2="330"/>
+        <line x1="90" y1="210" x2="330" y2="210"/>
+        <line x1="125" y1="125" x2="295" y2="295"/>
+        <line x1="295" y1="125" x2="125" y2="295"/>
+      </g>
+      <circle cx="210" cy="210" r="56" fill="none" stroke="#e8a33d" stroke-width="1.5"/>
+      <circle cx="210" cy="210" r="6" fill="#e8a33d"/>
+    </svg>
+    <span class="signature-caption mono">system // tunduk.arch</span>
   </div>
 </div>
 
-<div class="stats-row">
-  <div class="stat"><div class="stat-num">2+</div><div class="stat-label">Лет опыта</div></div>
-  <div class="stat"><div class="stat-num">10+</div><div class="stat-label">Проектов</div></div>
-  <div class="stat"><div class="stat-num">6+</div><div class="stat-label">В маркетах</div></div>
-  <div class="stat"><div class="stat-num">∞</div><div class="stat-label">WebSocket sessions</div></div>
+<div class="strip">
+  <div class="strip-item"><div class="strip-num mono">4+</div><div class="strip-label" data-i18n="strip.years">Years</div></div>
+  <div class="strip-item"><div class="strip-num mono">10+</div><div class="strip-label" data-i18n="strip.projects">Projects</div></div>
+  <div class="strip-item"><div class="strip-num mono">6+</div><div class="strip-label" data-i18n="strip.markets">In markets</div></div>
+  <div class="strip-item"><div class="strip-num mono">1</div><div class="strip-label" data-i18n="strip.disclosure">Disclosed vulnerability</div></div>
 </div>
 
-<section id="skills">
-  <div class="section-label">Технологии</div>
-  <h2 class="section-title">Мой стек</h2>
-  <div class="skills-grid">
-    <div class="skill-card">
-      <div class="skill-icon">🐍</div>
-      <div class="skill-name">Backend Core</div>
-      <div class="skill-tags">
-        <span class="tag">Python</span><span class="tag">Django</span><span class="tag">DRF</span><span class="tag">FastAPI</span><span class="tag">Celery</span>
-      </div>
+<section id="stack">
+  <div class="section-head">
+    <div>
+      <div class="section-index mono">01 — <span data-i18n="stack.label">Stack</span></div>
+      <div class="section-title" data-i18n="stack.title">Инструменты</div>
     </div>
-    <div class="skill-card">
-      <div class="skill-icon">⚡</div>
-      <div class="skill-name">Real-time & Async</div>
-      <div class="skill-tags">
-        <span class="tag">WebSocket</span><span class="tag">Channels</span><span class="tag">Redis</span><span class="tag">RabbitMQ</span><span class="tag">Daphne</span>
-      </div>
+  </div>
+  <div class="stack-table">
+    <div class="stack-row">
+      <div class="stack-row-label"><span class="dot"></span><span data-i18n="stack.core">Backend Core</span></div>
+      <div class="stack-row-items"><span>Python</span><span>Django</span><span>DRF</span><span>FastAPI</span><span>Celery</span></div>
     </div>
-    <div class="skill-card">
-      <div class="skill-icon">🗄️</div>
-      <div class="skill-name">Databases</div>
-      <div class="skill-tags">
-        <span class="tag">PostgreSQL</span><span class="tag">MongoDB</span><span class="tag">Redis</span><span class="tag">SQLite</span>
-      </div>
+    <div class="stack-row">
+      <div class="stack-row-label"><span class="dot"></span><span data-i18n="stack.realtime">Real-time</span></div>
+      <div class="stack-row-items"><span>WebSocket</span><span>Channels</span><span>Redis</span><span>RabbitMQ</span><span>Daphne</span></div>
     </div>
-    <div class="skill-card">
-      <div class="skill-icon">📱</div>
-      <div class="skill-name">Mobile Backend</div>
-      <div class="skill-tags">
-        <span class="tag">FCM</span><span class="tag">REST API</span><span class="tag">JWT</span><span class="tag">OAuth2</span><span class="tag">Push Notif</span>
-      </div>
+    <div class="stack-row">
+      <div class="stack-row-label"><span class="dot"></span><span data-i18n="stack.data">Data</span></div>
+      <div class="stack-row-items"><span>PostgreSQL</span><span>MongoDB</span><span>Redis</span><span>SQLite</span></div>
     </div>
-    <div class="skill-card">
-      <div class="skill-icon">🐳</div>
-      <div class="skill-name">DevOps</div>
-      <div class="skill-tags">
-        <span class="tag">Docker</span><span class="tag">Nginx</span><span class="tag">Gunicorn</span><span class="tag">Linux</span><span class="tag">Git</span>
-      </div>
+    <div class="stack-row">
+      <div class="stack-row-label"><span class="dot"></span><span data-i18n="stack.mobile">Mobile Backend</span></div>
+      <div class="stack-row-items"><span>FCM</span><span>REST API</span><span>JWT</span><span>OAuth2</span></div>
     </div>
-    <div class="skill-card">
-      <div class="skill-icon">🛡️</div>
-      <div class="skill-name">Cybersecurity</div>
-      <div class="skill-tags">
-        <span class="tag">Kali Linux</span><span class="tag">Metasploit</span><span class="tag">Burp Suite</span><span class="tag">OSINT</span><span class="tag">OWASP</span>
-      </div>
+    <div class="stack-row">
+      <div class="stack-row-label"><span class="dot"></span><span data-i18n="stack.devops">DevOps</span></div>
+      <div class="stack-row-items"><span>Docker</span><span>Nginx</span><span>Gunicorn</span><span>Linux</span></div>
+    </div>
+    <div class="stack-row">
+      <div class="stack-row-label"><span class="dot"></span><span data-i18n="stack.security">Security</span></div>
+      <div class="stack-row-items"><span>Kali Linux</span><span>Burp Suite</span><span>Nmap</span><span>OSINT</span><span>OWASP</span></div>
     </div>
   </div>
 </section>
 
-<section id="projects">
-  <div class="section-label">Портфолио</div>
-  <h2 class="section-title">Избранные<br>проекты</h2>
-  <div class="projects-grid">
-    <div class="project-card">
-      <div class="project-num">01 / ENTERPRISE</div>
-      <span class="project-emoji">🧼</span>
-      <div class="project-name">UNAA — Автомойка CRM</div>
-      <div class="project-desc">Полная система управления: CRM для администраторов, мобильное приложение сотрудников и веб-платформа для клиентов с real-time обновлениями.</div>
-      <div class="project-stack">
-        <span class="stack-tag">Django REST</span><span class="stack-tag">WebSocket</span><span class="stack-tag">FCM</span><span class="stack-tag">Celery</span>
-      </div>
+<section id="work">
+  <div class="section-head">
+    <div>
+      <div class="section-index mono">02 — <span data-i18n="work.label">Work</span></div>
+      <div class="section-title" data-i18n="work.title">Проекты</div>
     </div>
-    <div class="project-card">
-      <div class="project-num">02 / FAMILY TECH</div>
-      <span class="project-emoji">🎠</span>
-      <div class="project-name">SKYPARK — Развлекательный комплекс</div>
-      <div class="project-desc">Трекинг детей, система кэшбэка и оплаты, бронирование. Три приложения в одной экосистеме: для родителей, сотрудников и управляющих.</div>
-      <div class="project-stack">
-        <span class="stack-tag">Django REST</span><span class="stack-tag">AltynPay</span><span class="stack-tag">WebSocket</span><span class="stack-tag">PostgreSQL</span>
+  </div>
+  <div class="projects-list">
+
+    <div class="project-row featured">
+      <div class="project-row-index mono">SEC</div>
+      <div>
+        <div class="project-row-name" data-i18n="work.sec.name">Responsible disclosure — гос. сайты</div>
+        <div class="project-row-desc" data-i18n="work.sec.desc">Обнаружил и сообщил об открытом REST API эндпоинте, раскрывавшем данные пользователей на нескольких государственных сайтах. Уязвимость устранена, получена официальная благодарность.</div>
       </div>
+      <div class="project-row-stack"><span class="stack-chip">OSINT</span><span class="stack-chip">REST API</span></div>
     </div>
-    <div class="project-card">
-      <div class="project-num">03 / AUCTION</div>
-      <span class="project-emoji">🚗</span>
-      <div class="project-name">AUCTION — Автоаукцион</div>
-      <div class="project-desc">Reels-формат просмотра авто, real-time торги через WebSocket, интеграция FreedomPay, подписки на аукционы и календарь торгов.</div>
-      <div class="project-stack">
-        <span class="stack-tag">WebSocket</span><span class="stack-tag">FreedomPay</span><span class="stack-tag">Django REST</span><span class="stack-tag">Redis</span>
+
+    <div class="project-row">
+      <div class="project-row-index mono">01</div>
+      <div>
+        <div class="project-row-name">UNAA — <span data-i18n="work.unaa.suffix">Автомойка CRM</span></div>
+        <div class="project-row-desc" data-i18n="work.unaa.desc">CRM для администраторов, мобильное приложение сотрудников, веб-платформа клиентов с real-time обновлениями.</div>
       </div>
+      <div class="project-row-stack"><span class="stack-chip">Django REST</span><span class="stack-chip">WebSocket</span><span class="stack-chip">Celery</span></div>
     </div>
-    <div class="project-card">
-      <div class="project-num">04 / EDUCATION</div>
-      <span class="project-emoji">📚</span>
-      <div class="project-name">MSycamore — Образовательная платформа</div>
-      <div class="project-desc">Курсы, тестирование, личные кабинеты студентов, обратная связь. Live: msycamore.edu.kg</div>
-      <div class="project-stack">
-        <span class="stack-tag">Django</span><span class="stack-tag">Full Stack</span><span class="stack-tag">WebSocket</span><span class="stack-tag">PostgreSQL</span>
+
+    <div class="project-row">
+      <div class="project-row-index mono">02</div>
+      <div>
+        <div class="project-row-name">SKYPARK — <span data-i18n="work.skypark.suffix">Развлекательный комплекс</span></div>
+        <div class="project-row-desc" data-i18n="work.skypark.desc">Трекинг детей, кэшбэк и оплата, бронирование. Три приложения в одной экосистеме.</div>
       </div>
+      <div class="project-row-stack"><span class="stack-chip">AltynPay</span><span class="stack-chip">WebSocket</span><span class="stack-chip">PostgreSQL</span></div>
     </div>
-    <div class="project-card">
-      <div class="project-num">05 / REGIONAL APPS</div>
-      <span class="project-emoji">📢</span>
-      <div class="project-name">5× Regional Online Platforms</div>
-      <div class="project-desc">Batken, Talas, Isykul, Narun, Moscow ONLINE — региональные платформы объявлений. Все 5 приложений опубликованы в маркетах.</div>
-      <div class="project-stack">
-        <span class="stack-tag">Django REST</span><span class="stack-tag">FCM</span><span class="stack-tag">PostgreSQL</span><span class="stack-tag">Android/iOS</span>
+
+    <div class="project-row">
+      <div class="project-row-index mono">03</div>
+      <div>
+        <div class="project-row-name">AUCTION — <span data-i18n="work.auction.suffix">Автоаукцион</span></div>
+        <div class="project-row-desc" data-i18n="work.auction.desc">Reels-формат просмотра авто, real-time торги через WebSocket, интеграция FreedomPay.</div>
       </div>
+      <div class="project-row-stack"><span class="stack-chip">WebSocket</span><span class="stack-chip">FreedomPay</span><span class="stack-chip">Redis</span></div>
     </div>
-    <div class="project-card">
-      <div class="project-num">06 / AVIATION</div>
-      <span class="project-emoji">✈️</span>
-      <div class="project-name">Aeronomad — Авиакомпания</div>
-      <div class="project-desc">Корпоративный сайт с онлайн-бронированием, расписанием рейсов, персонализированными предложениями и мощной CRM-панелью.</div>
-      <div class="project-stack">
-        <span class="stack-tag">Django</span><span class="stack-tag">Django Unfold</span><span class="stack-tag">REST API</span><span class="stack-tag">PostgreSQL</span>
+
+    <div class="project-row">
+      <div class="project-row-index mono">04</div>
+      <div>
+        <div class="project-row-name">MSycamore — <span data-i18n="work.msycamore.suffix">Образовательная платформа</span></div>
+        <div class="project-row-desc" data-i18n="work.msycamore.desc">Курсы, тестирование, личные кабинеты студентов. Live: msycamore.edu.kg</div>
       </div>
+      <div class="project-row-stack"><span class="stack-chip">Django</span><span class="stack-chip">WebSocket</span></div>
     </div>
+
+    <div class="project-row">
+      <div class="project-row-index mono">05</div>
+      <div>
+        <div class="project-row-name" data-i18n="work.regional.name">5× Regional Online Platforms</div>
+        <div class="project-row-desc" data-i18n="work.regional.desc">Batken, Talas, Isykul, Narun, Moscow ONLINE — платформы объявлений, опубликованы в маркетах.</div>
+      </div>
+      <div class="project-row-stack"><span class="stack-chip">Django REST</span><span class="stack-chip">FCM</span></div>
+    </div>
+
+    <div class="project-row">
+      <div class="project-row-index mono">06</div>
+      <div>
+        <div class="project-row-name">Aeronomad — <span data-i18n="work.aero.suffix">Авиакомпания</span></div>
+        <div class="project-row-desc" data-i18n="work.aero.desc">Онлайн-бронирование, расписание рейсов, CRM-панель.</div>
+      </div>
+      <div class="project-row-stack"><span class="stack-chip">Django Unfold</span><span class="stack-chip">REST API</span></div>
+    </div>
+
   </div>
 </section>
 
-<div class="contact-section" id="contact">
-  <div class="section-label" style="justify-content:center">Контакты</div>
-  <h2 class="section-title" style="letter-spacing:-2px">Давай работать<br>вместе</h2>
-  <p style="font-family:'Space Mono',monospace;font-size:13px;color:var(--muted);max-width:500px;margin:0 auto;line-height:1.8;">
-    Открыт для коммерческих проектов, фриланс заказов<br>и интересных стартапов. Напиши — отвечу быстро.
-  </p>
+<div class="contact" id="contact">
+  <div class="section-index mono" style="justify-content:center; display:flex;">03 — <span data-i18n="contact.label">Contact</span></div>
+  <h2 class="contact-title" data-i18n="contact.title">Давай работать вместе</h2>
+  <p class="contact-sub" data-i18n="contact.sub">Открыт для коммерческих проектов, фриланс-заказов и интересных стартапов.</p>
   <div class="contact-links">
-    <a href="mailto:hialmanbet@gmail.com" class="contact-link">📧 Email</a>
-    <a href="https://t.me/HIalmanbet1" class="contact-link" target="_blank">✈️ Telegram</a>
-    <a href="https://instagram.com/almanbet_z_2" class="contact-link" target="_blank">📸 Instagram</a>
-    <a href="https://linkedin.com/in/almanbet-zhumabayev" class="contact-link" target="_blank">💼 LinkedIn</a>
-    <a href="https://github.com/hialmanbet" class="contact-link" target="_blank">🐙 GitHub</a>
+    <a href="mailto:hialmanbet@gmail.com" class="contact-link" data-i18n="contact.email">Email</a>
+    <a href="https://t.me/HIalmanbet1" class="contact-link" target="_blank" rel="noopener">Telegram</a>
+    <a href="https://instagram.com/hialmanbet1" class="contact-link" target="_blank" rel="noopener">Instagram</a>
+    <a href="https://linkedin.com/in/almanbet-zhumabayev" class="contact-link" target="_blank" rel="noopener">LinkedIn</a>
+    <a href="https://github.com/hialmanbet" class="contact-link" target="_blank" rel="noopener">GitHub</a>
   </div>
 </div>
 
 <footer>
-  <p>© 2025 Almanbet Zhumabai uulu · hialmanbet.me</p>
-  <div class="status-dot">Available for hire</div>
+  <p class="mono">© 2026 Almanbet Zhumabai uulu</p>
+  <div class="status" data-i18n="footer.status">Available for hire</div>
 </footer>
 
 <script>
-  const cursor = document.getElementById('cursor');
-  const ring = document.getElementById('cursorRing');
-  let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+  const translations = {
+    ru: {
+      "nav.stack": "Стек", "nav.work": "Проекты", "nav.contact": "Контакты", "nav.menu": "Меню",
+      "hero.eyebrow": "Backend Engineering · Бишкек, КР",
+      "hero.title": "Строю системы,<br>которые держат<br><em>нагрузку в реальном времени.</em>",
+      "hero.desc": "Python-разработчик — 4+ года в проде: Django, FastAPI, WebSocket. Отдельно — практика в кибербезопасности: от аудита API до ответственного раскрытия уязвимостей.",
+      "hero.write": "Написать →",
+      "strip.years": "Лет опыта", "strip.projects": "Проектов", "strip.markets": "В маркетах", "strip.disclosure": "Раскрытая уязвимость",
+      "stack.label": "Стек", "stack.title": "Инструменты",
+      "stack.core": "Backend Core", "stack.realtime": "Real-time", "stack.data": "Данные", "stack.mobile": "Mobile Backend", "stack.devops": "DevOps", "stack.security": "Безопасность",
+      "work.label": "Проекты", "work.title": "Проекты",
+      "work.sec.name": "Responsible disclosure — гос. сайты",
+      "work.sec.desc": "Обнаружил и сообщил об открытом REST API эндпоинте, раскрывавшем данные пользователей на нескольких государственных сайтах. Уязвимость устранена, получена официальная благодарность.",
+      "work.unaa.suffix": "Автомойка CRM", "work.unaa.desc": "CRM для администраторов, мобильное приложение сотрудников, веб-платформа клиентов с real-time обновлениями.",
+      "work.skypark.suffix": "Развлекательный комплекс", "work.skypark.desc": "Трекинг детей, кэшбэк и оплата, бронирование. Три приложения в одной экосистеме.",
+      "work.auction.suffix": "Автоаукцион", "work.auction.desc": "Reels-формат просмотра авто, real-time торги через WebSocket, интеграция FreedomPay.",
+      "work.msycamore.suffix": "Образовательная платформа", "work.msycamore.desc": "Курсы, тестирование, личные кабинеты студентов. Live: msycamore.edu.kg",
+      "work.regional.name": "5× региональных платформ", "work.regional.desc": "Batken, Talas, Isykul, Narun, Moscow ONLINE — платформы объявлений, опубликованы в маркетах.",
+      "work.aero.suffix": "Авиакомпания", "work.aero.desc": "Онлайн-бронирование, расписание рейсов, CRM-панель.",
+      "contact.label": "Контакты", "contact.title": "Давай работать вместе",
+      "contact.sub": "Открыт для коммерческих проектов, фриланс-заказов и интересных стартапов.",
+      "contact.email": "Email",
+      "footer.status": "Available for hire"
+    },
+    kg: {
+      "nav.stack": "Стек", "nav.work": "Долбоорлор", "nav.contact": "Байланыш", "nav.menu": "Меню",
+      "hero.eyebrow": "Backend Engineering · Бишкек, КР",
+      "hero.title": "Реалдуу убакытта<br>жүктөмдү көтөргөн<br><em>системаларды түзөм.</em>",
+      "hero.desc": "Python-девелопер — 4+ жыл продакшндо: Django, FastAPI, WebSocket. Ошондой эле киберкоопсуздук боюнча тажрыйба: API аудитинен баштап уязвимостерди жоопкерчиликтүү билдирүүгө чейин.",
+      "hero.write": "Жазуу →",
+      "strip.years": "Жыл тажрыйба", "strip.projects": "Долбоор", "strip.markets": "Маркетте", "strip.disclosure": "Билдирилген уязвимость",
+      "stack.label": "Стек", "stack.title": "Инструменттер",
+      "stack.core": "Backend Core", "stack.realtime": "Real-time", "stack.data": "Маалыматтар", "stack.mobile": "Mobile Backend", "stack.devops": "DevOps", "stack.security": "Коопсуздук",
+      "work.label": "Долбоорлор", "work.title": "Долбоорлор",
+      "work.sec.name": "Responsible disclosure — мамлекеттик сайттар",
+      "work.sec.desc": "Бир нече мамлекеттик сайтта колдонуучулардын маалыматын ачык калтырган REST API эндпоинтин таап, билдирдим. Уязвимость четтетилди, расмий рахмат алдым.",
+      "work.unaa.suffix": "Автомойка CRM", "work.unaa.desc": "Администраторлор үчүн CRM, кызматкерлер үчүн мобилдик колдонмо, real-time жаңыртуулары бар клиенттик веб-платформа.",
+      "work.skypark.suffix": "Балдар аттракциону", "work.skypark.desc": "Балдарды көзөмөлдөө, кэшбэк жана төлөм, брондоо. Бир экосистемада үч колдонмо.",
+      "work.auction.suffix": "Авто аукцион", "work.auction.desc": "Reels форматында унаа көрүү, WebSocket аркылуу реалдуу убакыттагы соода, FreedomPay интеграциясы.",
+      "work.msycamore.suffix": "Билим берүү платформасы", "work.msycamore.desc": "Курстар, тестирлөө, студенттердин жеке кабинеттери. Live: msycamore.edu.kg",
+      "work.regional.name": "5× региондук платформа", "work.regional.desc": "Batken, Talas, Isykul, Narun, Moscow ONLINE — жарнама платформалары, маркеттерде жарыяланган.",
+      "work.aero.suffix": "Авиакомпания", "work.aero.desc": "Онлайн брондоо, рейстердин тизмеси, CRM-панель.",
+      "contact.label": "Байланыш", "contact.title": "Бирге иштейли",
+      "contact.sub": "Коммерциялык долбоорлорго, фриланс заказдарга жана кызыктуу стартаптарга ачыкмын.",
+      "contact.email": "Email",
+      "footer.status": "Жумушка даярмын"
+    },
+    en: {
+      "nav.stack": "Stack", "nav.work": "Work", "nav.contact": "Contact", "nav.menu": "Menu",
+      "hero.eyebrow": "Backend Engineering · Bishkek, KG",
+      "hero.title": "I build systems<br>that hold up<br><em>under real-time load.</em>",
+      "hero.desc": "Python backend developer — 4+ years in production: Django, FastAPI, WebSocket. Also active in cybersecurity: from API audits to responsible vulnerability disclosure.",
+      "hero.write": "Get in touch →",
+      "strip.years": "Years", "strip.projects": "Projects", "strip.markets": "In markets", "strip.disclosure": "Disclosed vulnerability",
+      "stack.label": "Stack", "stack.title": "Tools",
+      "stack.core": "Backend Core", "stack.realtime": "Real-time", "stack.data": "Data", "stack.mobile": "Mobile Backend", "stack.devops": "DevOps", "stack.security": "Security",
+      "work.label": "Work", "work.title": "Selected Work",
+      "work.sec.name": "Responsible disclosure — gov. websites",
+      "work.sec.desc": "Found and reported an open REST API endpoint exposing user data on several government websites. The vulnerability was fixed and I received an official thank-you.",
+      "work.unaa.suffix": "Car Wash CRM", "work.unaa.desc": "Admin CRM, staff mobile app, and a client-facing web platform with real-time updates.",
+      "work.skypark.suffix": "Family Entertainment Complex", "work.skypark.desc": "Child tracking, cashback and payments, bookings. Three apps in one ecosystem.",
+      "work.auction.suffix": "Car Auction", "work.auction.desc": "Reels-style car browsing, real-time bidding over WebSocket, FreedomPay integration.",
+      "work.msycamore.suffix": "Education Platform", "work.msycamore.desc": "Courses, testing, student dashboards. Live: msycamore.edu.kg",
+      "work.regional.name": "5× Regional Online Platforms", "work.regional.desc": "Batken, Talas, Isykul, Narun, Moscow ONLINE — classifieds platforms, published in app stores.",
+      "work.aero.suffix": "Airline", "work.aero.desc": "Online booking, flight schedules, CRM panel.",
+      "contact.label": "Contact", "contact.title": "Let's work together",
+      "contact.sub": "Open to commercial projects, freelance work, and interesting startups.",
+      "contact.email": "Email",
+      "footer.status": "Available for hire"
+    }
+  };
 
-  document.addEventListener('mousemove', (e) => {
-    mouseX = e.clientX; mouseY = e.clientY;
-    cursor.style.left = mouseX + 'px';
-    cursor.style.top = mouseY + 'px';
+  function applyLang(lang) {
+    const dict = translations[lang];
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (dict[key]) el.textContent = dict[key];
+    });
+    document.querySelectorAll('[data-i18n-html]').forEach(el => {
+      const key = el.getAttribute('data-i18n-html');
+      if (dict[key]) el.innerHTML = dict[key];
+    });
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+    document.documentElement.lang = lang === 'kg' ? 'ky' : lang;
+    try { localStorage.setItem('site-lang', lang); } catch (e) {}
+  }
+
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.addEventListener('click', () => applyLang(btn.dataset.lang));
   });
 
-  (function animateRing() {
-    ringX += (mouseX - ringX) * 0.12;
-    ringY += (mouseY - ringY) * 0.12;
-    ring.style.left = ringX + 'px';
-    ring.style.top = ringY + 'px';
-    requestAnimationFrame(animateRing);
-  })();
+  let saved = null;
+  try { saved = localStorage.getItem('site-lang'); } catch (e) {}
+  const browserLang = navigator.language.slice(0,2);
+  const initial = saved || (translations[browserLang] ? browserLang : 'ru');
+  applyLang(initial);
 
-  document.querySelectorAll('a, button').forEach(el => {
-    el.addEventListener('mouseenter', () => {
-      cursor.style.width = '20px'; cursor.style.height = '20px';
-      cursor.style.background = 'var(--accent2)';
-    });
-    el.addEventListener('mouseleave', () => {
-      cursor.style.width = '12px'; cursor.style.height = '12px';
-      cursor.style.background = 'var(--accent)';
-    });
+  const navToggle = document.getElementById('navToggle');
+  const navLinks = document.getElementById('navLinks');
+  navToggle.addEventListener('click', () => {
+    const open = navLinks.classList.toggle('open');
+    navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
   });
-
-  const obs = new IntersectionObserver((entries) => {
-    entries.forEach(e => {
-      if (e.isIntersecting) {
-        e.target.style.opacity = '1';
-        e.target.style.transform = 'translateY(0)';
-      }
-    });
-  }, { threshold: 0.08 });
-
-  document.querySelectorAll('.skill-card, .project-card, .stat').forEach(el => {
-    el.style.opacity = '0';
-    el.style.transform = 'translateY(24px)';
-    el.style.transition = 'opacity 0.6s ease, transform 0.6s ease, background 0.3s, border-color 0.3s';
-    obs.observe(el);
-  });
+  navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    navLinks.classList.remove('open');
+    navToggle.setAttribute('aria-expanded', 'false');
+  }));
 </script>
 </body>
 </html>
